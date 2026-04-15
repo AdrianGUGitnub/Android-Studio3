@@ -3,7 +3,11 @@
     <style name="Base.Theme.News" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/ligt_red</item>
+        <item name="colorSecondary">@color/white</item>
+        <item name="colorPrimaryVariant">@color/ligt_red</item>
+        <item name="colorSecondaryContainer">@color/white</item>
+        <item name="colorPrimaryContainer">@color/white</item>
     </style>
-
     <style name="Theme.News" parent="Base.Theme.News" />
 </resources>

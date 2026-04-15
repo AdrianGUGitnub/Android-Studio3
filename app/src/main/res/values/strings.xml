@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">News</string>
+    <string name="nav_news">News</string>
+    <string name="nav_interests">Interests</string>
+    <string name="title_name">Jeetnews</string>
+    <string name="search">Search news</string>
+    <string name="top">Top stories for you</string>
 </resources>
