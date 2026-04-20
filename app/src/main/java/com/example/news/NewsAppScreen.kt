@@ -1,11 +1,11 @@
 package com.example.news
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.res.colorResource
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
@@ -48,123 +47,131 @@ fun MainScreen() {
     val focusRequester = remember { FocusRequester() }
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    if (isSearchActive) {
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 4.dp, vertical = 2.dp)
-                                .height(52.dp)
-                                .focusRequester(focusRequester),
-                            placeholder = {
-                                Text(
-                                    text = stringResource(id = R.string.search),
-                                    fontSize = 18.sp
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.search),
-                                    contentDescription = null,
-                                    tint = Color.Unspecified,
-                                    modifier = Modifier.size(40.dp).padding(start = 8.dp)
-                                        .clickable {
-                                            isSearchActive = false
-                                            searchQuery = ""
-                                        }
-                                )
-                            },
-                            singleLine = true,
-                            textStyle = TextStyle(
-                                fontSize = 18.sp,
-                                platformStyle = PlatformTextStyle(includeFontPadding = false)
-                            ),
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.LightGray.copy(alpha = 0.3f),
-                                unfocusedContainerColor = Color.LightGray.copy(alpha = 0.3f),
-                                focusedIndicatorColor = Color.Gray,
-                                unfocusedIndicatorColor = Color.Transparent,
-                                cursorColor = Color.Black
-                            )
-                        )
-                        LaunchedEffect(Unit) {
-                            focusRequester.requestFocus()
-                        }
-                    } else {
-                        Text(text = stringResource(id = R.string.title_name))
-                    }
+            NewsTopBar(
+                isSearchActive = isSearchActive,
+                searchQuery = searchQuery,
+                onQueryChange = { searchQuery = it },
+                onSearchIconClick = { isSearchActive = true },
+                onCloseSearch = {
+                    isSearchActive = false
+                    searchQuery = ""
                 },
-                navigationIcon = {
-                    Icon(
-                        painter = painterResource(id = R.drawable.logo),
-                        contentDescription = null,
-                        tint = Color.Unspecified,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                },
-                actions = {
-                    if (!isSearchActive) {
-                        IconButton(onClick = { isSearchActive = true }) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.search),
-                                contentDescription = null,
-                                tint = Color.Unspecified
-                            )
-                        }
-                    }
-                }
-            ) },
+                focusRequester = focusRequester
+            )
+        },
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedItem == 0,
-                    onClick = { selectedItem = 0 },
-                    label = { Text(text = stringResource(id = R.string.nav_news)) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.home),
-                            contentDescription = null,
-                            tint = Color.Unspecified
-                        )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = colorResource(id = R.color.extraligt_red),
-                    selectedIconColor = Color.Black,
-                    unselectedIconColor = Color.Gray
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedItem == 1,
-                    onClick = { selectedItem = 1 },
-                    label = { Text(text = stringResource(id = R.string.nav_interests)) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.list),
-                            contentDescription = null,
-                            tint = Color.Unspecified
-                        )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = colorResource(id = R.color.extraligt_red),
-                    selectedIconColor = Color.Black,
-                    unselectedIconColor = Color.Gray
-                    )
-                )
-            }
+            NewsBottomBar(
+                selectedItem = selectedItem,
+                onItemSelected = { selectedItem = it }
+            )
         }
     ) { innerPadding ->
-        if (selectedItem == 0) {
-            NewsListScreen(
-                query = searchQuery,
-                modifier = Modifier.padding(innerPadding),
-                onNewsClick = { news ->
-                }
+        NewsContent(
+            selectedItem = selectedItem,
+            searchQuery = searchQuery,
+            innerPadding = innerPadding
+        )
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NewsTopBar(
+    isSearchActive: Boolean,
+    searchQuery: String,
+    onQueryChange: (String) -> Unit,
+    onSearchIconClick: () -> Unit,
+    onCloseSearch: () -> Unit,
+    focusRequester: FocusRequester
+) {
+    CenterAlignedTopAppBar(
+        title = {
+            if (isSearchActive) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                        .height(52.dp)
+                        .focusRequester(focusRequester),
+                    placeholder = { Text(text = stringResource(id = R.string.search), fontSize = 18.sp) },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.search),
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .padding(start = 8.dp)
+                                .clickable { onCloseSearch() }
+                        )
+                    },
+                    singleLine = true,
+                    textStyle = TextStyle(fontSize = 18.sp,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.LightGray.copy(alpha = 0.3f),
+                        unfocusedContainerColor = Color.LightGray.copy(alpha = 0.3f),
+                        focusedIndicatorColor = Color.Gray,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        cursorColor = Color.Black
+                    )
+                )
+                LaunchedEffect(Unit) { focusRequester.requestFocus() }
+            } else {
+                Text(text = stringResource(id = R.string.title_name))
+            }
+        },
+        navigationIcon = {
+            Icon(
+                painter = painterResource(id = R.drawable.logo),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier.padding(start = 8.dp)
             )
-        } else {
-            Text("Interests Screen", modifier = Modifier.padding(innerPadding))
+        },
+        actions = {
+            if (!isSearchActive) {
+                IconButton(onClick = onSearchIconClick) {
+                    Icon(painter = painterResource(id = R.drawable.search), contentDescription = null,
+                        tint = Color.Unspecified)
+                }
+            }
         }
+    )
+}
+@Composable
+fun NewsBottomBar(selectedItem: Int, onItemSelected: (Int) -> Unit) {
+    NavigationBar {
+        val items = listOf(
+            R.string.nav_news to R.drawable.home,
+            R.string.nav_interests to R.drawable.list
+        )
+        items.forEachIndexed { index, item ->
+            NavigationBarItem(
+                selected = selectedItem == index,
+                onClick = { onItemSelected(index) },
+                label = { Text(text = stringResource(id = item.first)) },
+                icon = { Icon(painter = painterResource(id = item.second), contentDescription = null,
+                    tint = Color.Unspecified) },
+                colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = colorResource(id = R.color.extraligt_red),
+                    selectedIconColor = Color.Black,
+                    unselectedIconColor = Color.Gray
+                )
+            )
+        }
+    }
+}
+@Composable
+fun NewsContent(selectedItem: Int, searchQuery: String, innerPadding: PaddingValues) {
+    if (selectedItem == 0) {
+        NewsListScreen(
+            query = searchQuery,
+            modifier = Modifier.padding(innerPadding),
+            onNewsClick = { /* Handle click */ }
+        )
+    } else {
+        Text("Interests Screen", modifier = Modifier.padding(innerPadding))
     }
 }

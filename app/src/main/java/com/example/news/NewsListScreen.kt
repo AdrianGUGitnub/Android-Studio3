@@ -47,7 +47,7 @@ fun NewsListScreen(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "No hay coincidencias para tu búsqueda",
+                text = stringResource(id = R.string.no_results),
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color.Gray,
                 textAlign = TextAlign.Center
