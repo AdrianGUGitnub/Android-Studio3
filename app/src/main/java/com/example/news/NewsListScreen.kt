@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.news.NewsItemConfig.DefaultPadding
 import com.example.news.data.NewsBo
 import com.example.news.data.NewsProvider
 
@@ -32,6 +33,7 @@ object NewsItemConfig {
 fun NewsListScreen(
     query: String,
     modifier: Modifier = Modifier,
+    isSearchActive: Boolean,
     onNewsClick: (NewsBo) -> Unit
 ) {
     val filteredNews = remember(query) {
@@ -60,7 +62,7 @@ fun NewsListScreen(
                     text = stringResource(id = R.string.top),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(DefaultPadding)
                 )
             }
             itemsIndexed(
@@ -93,8 +95,8 @@ fun FeaturedNewsItem(news: NewsBo, onClick: () -> Unit) {
             contentScale = ContentScale.Crop
         )
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(DefaultPadding),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = news.title,
@@ -118,7 +120,7 @@ fun FeaturedNewsItem(news: NewsBo, onClick: () -> Unit) {
             )
         }
         HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = DefaultPadding),
             thickness = 1.dp,
             color = Color.LightGray
         )
@@ -131,7 +133,7 @@ fun StandardNewsItem(news: NewsBo, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(NewsItemConfig.DefaultPadding),
+            .padding(DefaultPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
@@ -142,10 +144,10 @@ fun StandardNewsItem(news: NewsBo, onClick: () -> Unit) {
                 .clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Crop
         )
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 12.dp))
+        Spacer(modifier = Modifier.padding(start = 12.dp))
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)
+            verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
             Text(
                 text = news.title,
@@ -167,7 +169,7 @@ fun StandardNewsItem(news: NewsBo, onClick: () -> Unit) {
         }
     }
     HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 16.dp),
+        modifier = Modifier.padding(horizontal = DefaultPadding),
         thickness = 0.5.dp,
         color = Color.LightGray
     )

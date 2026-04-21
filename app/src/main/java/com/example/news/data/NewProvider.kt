@@ -13,8 +13,8 @@ object NewsProvider {
             readingTime = "5 min read",
             author = AuthorBo("John", "Doe", R.drawable.logo),
             blog = BlogBo(
-                description = "A deep dive into declarative UI...",
-                body = "This is the long body of the news..."
+                description = "This will be a deep dive into declarative UI",
+                body = "Compose is becoming the standard for mobile development, and it's ..."
             ),
             categoryId = 1
         ),
