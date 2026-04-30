@@ -46,6 +46,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.news.navigation.AppNavigation
+import com.example.news.navigation.NewsDestinations.NEWS_DETAIL
+
+private const val INITIAL_VALUE = 0
+private const val SEEKER = ""
+private const val ITEM_ONE = 1
 
 @Preview(showBackground = true, showSystemUi = true)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,14 +58,14 @@ import com.example.news.navigation.AppNavigation
 fun MainScreen() {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    var selectedItem by remember { mutableIntStateOf(0) }
+    var selectedItem by remember { mutableIntStateOf(INITIAL_VALUE) }
     var isSearchActive by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf(SEEKER) }
     val focusRequester = remember { FocusRequester() }
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val isDetailScreen = currentRoute?.contains("news_detail") == true
+    val isDetailScreen = currentRoute?.contains(NEWS_DETAIL) == true
     Row(modifier = Modifier.fillMaxSize()) {
         if (isLandscape) {
             NewsNavigationRail(
@@ -70,7 +75,7 @@ fun MainScreen() {
         }
         Scaffold(
             topBar = {
-                if (!isLandscape || selectedItem == 1) {
+                if (!isLandscape || selectedItem == ITEM_ONE) {
                     NewsTopBar(
                         isSearchActive = isSearchActive,
                         searchQuery = searchQuery,
@@ -78,7 +83,7 @@ fun MainScreen() {
                         onSearchIconClick = { isSearchActive = true },
                         onCloseSearch = {
                             isSearchActive = false
-                            searchQuery = ""
+                            searchQuery = SEEKER
                         },
                         focusRequester = focusRequester,
                         isLandscape = isLandscape,
@@ -122,77 +127,150 @@ fun NewsTopBar(
 ) {
     CenterAlignedTopAppBar(
         title = {
-            if (isDetailScreen && !isLandscape) {
-                Text(text = stringResource(id = R.string.android))
-            } else if (selectedItem == 1) {
-                Text(text = stringResource(id = R.string.nav_interests))
-            } else if (isSearchActive) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = onQueryChange,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                        .height(52.dp)
-                        .focusRequester(focusRequester),
-                    placeholder = { Text(text = stringResource(id = R.string.search), fontSize = 18.sp) },
-                    leadingIcon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.search),
-                            contentDescription = null,
-                            tint = Color.Unspecified,
-                            modifier = Modifier
-                                .size(40.dp)
-                                .padding(start = 8.dp)
-                                .clickable { onCloseSearch() }
-                        )
-                    },
-                    singleLine = true,
-                    textStyle = TextStyle(fontSize = 18.sp,
-                        platformStyle = PlatformTextStyle(includeFontPadding = false)),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.LightGray.copy(alpha = 0.3f),
-                        unfocusedContainerColor = Color.LightGray.copy(alpha = 0.3f),
-                        focusedIndicatorColor = Color.Gray,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        cursorColor = Color.Black
-                    )
-                )
-                LaunchedEffect(Unit) { focusRequester.requestFocus() }
-            } else {
-                Text(text = stringResource(id = R.string.title_name))
-            }
+            TopBarTitle(
+                isDetailScreen = isDetailScreen,
+                isLandscape = isLandscape,
+                selectedItem = selectedItem,
+                isSearchActive = isSearchActive,
+                searchQuery = searchQuery,
+                onQueryChange = onQueryChange,
+                onCloseSearch = onCloseSearch,
+                focusRequester = focusRequester
+            )
         },
         navigationIcon = {
-            if (isDetailScreen && !isLandscape) {
-                IconButton(onClick = { navController.popBackStack() }) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.arrow),
-                        contentDescription = null,
-                        tint = Color.Unspecified
-                    )
-                }
-            } else if (!isSearchActive) {
-                Icon(
-                    painter = painterResource(id = R.drawable.logo),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
-            }
+            TopBarNavigationIcon(
+                isDetailScreen = isDetailScreen,
+                isLandscape = isLandscape,
+                isSearchActive = isSearchActive,
+                onBackClick = { navController.popBackStack() }
+            )
         },
         actions = {
-            if (selectedItem == 0 && !isSearchActive && !isLandscape && !isDetailScreen) {
-                IconButton(onClick = onSearchIconClick) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.search),
-                        contentDescription = null,
-                        tint = Color.Unspecified
-                    )
-                }
-            }
+            TopBarActions(
+                selectedItem = selectedItem,
+                isSearchActive = isSearchActive,
+                isLandscape = isLandscape,
+                isDetailScreen = isDetailScreen,
+                onSearchIconClick = onSearchIconClick
+            )
         }
     )
+}
+@Composable
+private fun TopBarTitle(
+    isDetailScreen: Boolean,
+    isLandscape: Boolean,
+    selectedItem: Int,
+    isSearchActive: Boolean,
+    searchQuery: String,
+    onQueryChange: (String) -> Unit,
+    onCloseSearch: () -> Unit,
+    focusRequester: FocusRequester
+) {
+    when {
+        isDetailScreen && !isLandscape -> {
+            Text(text = stringResource(id = R.string.android))
+        }
+        selectedItem == ITEM_ONE -> {
+            Text(text = stringResource(id = R.string.nav_interests))
+        }
+        isSearchActive -> {
+            SearchField(
+                searchQuery = searchQuery,
+                onQueryChange = onQueryChange,
+                onCloseSearch = onCloseSearch,
+                focusRequester = focusRequester
+            )
+        }
+        else -> {
+            Text(text = stringResource(id = R.string.title_name))
+        }
+    }
+}
+@Composable
+private fun SearchField(
+    searchQuery: String,
+    onQueryChange: (String) -> Unit,
+    onCloseSearch: () -> Unit,
+    focusRequester: FocusRequester
+) {
+    OutlinedTextField(
+        value = searchQuery,
+        onValueChange = onQueryChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .height(52.dp)
+            .focusRequester(focusRequester),
+        placeholder = { Text(text = stringResource(id = R.string.search), fontSize = 18.sp) },
+        leadingIcon = {
+            Icon(
+                painter = painterResource(id = R.drawable.search),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier
+                    .size(40.dp)
+                    .padding(start = 8.dp)
+                    .clickable { onCloseSearch() }
+            )
+        },
+        singleLine = true,
+        textStyle = TextStyle(
+            fontSize = 18.sp,
+            platformStyle = PlatformTextStyle(includeFontPadding = false)
+        ),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.LightGray.copy(alpha = 0.3f),
+            unfocusedContainerColor = Color.LightGray.copy(alpha = 0.3f),
+            focusedIndicatorColor = Color.Gray,
+            unfocusedIndicatorColor = Color.Transparent,
+            cursorColor = Color.Black
+        )
+    )
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+}
+@Composable
+private fun TopBarNavigationIcon(
+    isDetailScreen: Boolean,
+    isLandscape: Boolean,
+    isSearchActive: Boolean,
+    onBackClick: () -> Unit
+) {
+    if (isDetailScreen && !isLandscape) {
+        IconButton(onClick = onBackClick) {
+            Icon(
+                painter = painterResource(id = R.drawable.arrow),
+                contentDescription = null,
+                tint = Color.Unspecified
+            )
+        }
+    } else if (!isSearchActive) {
+        Icon(
+            painter = painterResource(id = R.drawable.logo),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier.padding(start = 8.dp)
+        )
+    }
+}
+@Composable
+private fun TopBarActions(
+    selectedItem: Int,
+    isSearchActive: Boolean,
+    isLandscape: Boolean,
+    isDetailScreen: Boolean,
+    onSearchIconClick: () -> Unit
+) {
+    if (selectedItem == INITIAL_VALUE && !isSearchActive && !isLandscape && !isDetailScreen) {
+        IconButton(onClick = onSearchIconClick) {
+            Icon(
+                painter = painterResource(id = R.drawable.search),
+                contentDescription = null,
+                tint = Color.Unspecified
+            )
+        }
+    }
 }
 @Composable
 fun NewsBottomBar(selectedItem: Int, onItemSelected: (Int) -> Unit) {
@@ -232,8 +310,8 @@ fun NewsNavigationRail(selectedItem: Int, onItemSelected: (Int) -> Unit) {
         }
     ) {
         NavigationRailItem(
-            selected = selectedItem == 0,
-            onClick = { onItemSelected(0) },
+            selected = selectedItem == INITIAL_VALUE,
+            onClick = { onItemSelected(INITIAL_VALUE) },
             icon = { Icon(painterResource(R.drawable.home), null,
                 tint = Color.Unspecified) },
             label = { Text(stringResource(R.string.nav_news)) },
@@ -244,8 +322,8 @@ fun NewsNavigationRail(selectedItem: Int, onItemSelected: (Int) -> Unit) {
             )
         )
         NavigationRailItem(
-            selected = selectedItem == 1,
-            onClick = { onItemSelected(1) },
+            selected = selectedItem == ITEM_ONE,
+            onClick = { onItemSelected(ITEM_ONE) },
             icon = { Icon(painterResource(R.drawable.list), null,
                 tint = Color.Unspecified) },
             label = { Text(stringResource(R.string.nav_interests)) },

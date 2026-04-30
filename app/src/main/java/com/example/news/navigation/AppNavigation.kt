@@ -38,10 +38,12 @@ import com.example.news.NewsDetailScreen
 import com.example.news.NewsListScreen
 import com.example.news.R
 import com.example.news.data.NewsProvider
+import com.example.news.navigation.NewsDestinations.NEWS_ID_ARG
 
 object NewsDestinations {
     const val NEWS_LIST = "news_list"
-    const val NEWS_DETAIL = "news_detail/{newsId}"
+    const val NEWS_ID_ARG = "newsId"
+    const val NEWS_DETAIL = "news_detail"
 }
 
 @Composable
@@ -72,7 +74,7 @@ fun AppNavigation(
                 )
             }
             composable(NewsDestinations.NEWS_DETAIL) { backStackEntry ->
-                val newsId = backStackEntry.arguments?.getString("newsId")?.toIntOrNull()
+                val newsId = backStackEntry.arguments?.getString(NEWS_ID_ARG)?.toIntOrNull()
                 val news = NewsProvider.newsList.find { it.id == newsId }
                 news?.let { NewsDetailScreen(news = it) }
             }

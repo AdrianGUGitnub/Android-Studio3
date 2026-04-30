@@ -29,6 +29,8 @@ object NewsItemConfig {
     val DefaultPadding = 16.dp
 }
 
+private const val INITIAL_VALUE = 0
+private const val MAXLINES = 2
 @Composable
 fun NewsListScreen(
     query: String,
@@ -69,7 +71,7 @@ fun NewsListScreen(
                 items = filteredNews,
                 key = { _, news -> news.id }
             ) { index, news ->
-                if (index == 0) {
+                if (index == INITIAL_VALUE) {
                     FeaturedNewsItem(news = news, onClick = { onNewsClick(news) })
                 } else {
                     StandardNewsItem(news = news, onClick = { onNewsClick(news) })
@@ -126,7 +128,6 @@ fun FeaturedNewsItem(news: NewsBo, onClick: () -> Unit) {
         )
     }
 }
-
 @Composable
 fun StandardNewsItem(news: NewsBo, onClick: () -> Unit) {
     Row(
@@ -153,7 +154,7 @@ fun StandardNewsItem(news: NewsBo, onClick: () -> Unit) {
                 text = news.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                maxLines = 2,
+                maxLines = MAXLINES,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Text(
