@@ -2,6 +2,7 @@ package com.example.news
 
 import android.content.res.Configuration
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.NavigationBar
@@ -35,16 +37,20 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.res.colorResource
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.news.data.DataStoreManager
 import com.example.news.navigation.AppNavigation
 import com.example.news.navigation.NewsDestinations.NEWS_DETAIL
 
@@ -56,6 +62,9 @@ private const val ITEM_ONE = 1
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen() {
+    val context = LocalContext.current
+    val dataStoreManager = remember { DataStoreManager(context) }
+    val interestViewModel = remember { InterestViewModel(dataStoreManager) }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     var selectedItem by remember { mutableIntStateOf(INITIAL_VALUE) }
@@ -105,7 +114,9 @@ fun MainScreen() {
                 navController = navController,
                 searchQuery = searchQuery,
                 isSearchActive = if (isLandscape) true else isSearchActive,
+                interestViewModel = interestViewModel,
                 onQueryChange = { searchQuery = it },
+                selectedItem = selectedItem,
                 modifier = Modifier.padding(innerPadding)
         )
         }
@@ -334,4 +345,31 @@ fun NewsNavigationRail(selectedItem: Int, onItemSelected: (Int) -> Unit) {
             )
         )
     }
+}
+@Composable
+fun NewsTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val darkColors = darkColorScheme(
+        primary = colorResource(id = R.color.ligt_red),
+        onPrimary = colorResource(id = R.color.white),
+        surface = colorResource(id = R.color.light_black),
+        onSurface = colorResource(id = R.color.white),
+        background = colorResource(id = R.color.light_black),
+        onBackground = colorResource(id = R.color.white)
+    )
+    val lightColors = lightColorScheme(
+        primary = colorResource(id = R.color.ligt_red),
+        onPrimary = colorResource(id = R.color.white),
+        surface = colorResource(id = R.color.white),
+        onSurface = colorResource(id = R.color.black),
+        background = colorResource(id = R.color.white),
+        onBackground = colorResource(id = R.color.black)
+    )
+    val colors = if (darkTheme) darkColors else lightColors
+    MaterialTheme(
+        colorScheme = colors,
+        content = content
+    )
 }

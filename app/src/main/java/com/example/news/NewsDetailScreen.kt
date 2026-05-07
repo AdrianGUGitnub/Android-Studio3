@@ -34,18 +34,24 @@ fun NewsDetailScreen(news: NewsBo, modifier: Modifier = Modifier) {
     ) {
         NewsDetailImage(imageResId = news.imageResId)
         Column(modifier = Modifier.padding(DefaultPadding)) {
-            NewsContent(
-                title = news.title,
-                description = news.blog.description,
-                body = news.blog.body
+            Text(
+                text = news.title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = DefaultPadding))
+            Spacer(modifier = Modifier.height(8.dp))
             NewsAuthorSection(
                 avatarResId = news.author.avatarResId,
                 name = news.author.name,
                 lastName = news.author.lastName,
                 date = news.date,
                 readingTime = news.readingTime
+            )
+            HorizontalDivider(modifier = Modifier.padding(top = DefaultPadding, bottom = 1.dp))
+            NewsContent(
+                title = "",
+                description = news.blog.description,
+                body = news.blog.body
             )
         }
     }
@@ -62,7 +68,10 @@ private fun NewsDetailImage(imageResId: Int) {
     )
 }
 @Composable
-private fun NewsAuthorSection(avatarResId: Int, name: String, lastName: String, date: String, readingTime: String) {
+private fun NewsAuthorSection(
+    avatarResId: Int, name: String,
+    lastName: String, date: String,
+    readingTime: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Image(
             painter = painterResource(id = avatarResId),
@@ -94,7 +103,7 @@ private fun NewsContent(title: String, description: String, body: String) {
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(1.dp))
     val styledBody = buildAnnotatedString {
         withStyle(
             style = SpanStyle(
@@ -102,8 +111,7 @@ private fun NewsContent(title: String, description: String, body: String) {
                 fontWeight = FontWeight.Black,
                 shadow = Shadow(
                     color = Color.LightGray,
-                    offset = Offset(2f, 2f),
-                    blurRadius = 3f
+                    offset = Offset(2f, 2f)
                 )
             )
         ) {

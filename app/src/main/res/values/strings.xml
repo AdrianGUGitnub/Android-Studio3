@@ -7,4 +7,7 @@
     <string name="top">Top stories for you</string>
     <string name="no_results">No matched results found for the search. try something different</string>
     <string name="android">Android Developers</string>
+    <string name="interest_technology">Technology</string>
+    <string name="interest_compose">Compose</string>
+    <string name="interest_android">Android</string>
 </resources>

@@ -11,7 +11,7 @@ object NewsProvider {
             imageResId = R.drawable.logo,
             date = "Oct 24",
             readingTime = "5 min read",
-            author = AuthorBo("John", "Doe", R.drawable.logo),
+            author = AuthorBo("John", "Doe", R.drawable.pfp1),
             blog = BlogBo(
                 description = "This will be a deep dive into declarative UI",
                 body = "Compose is becoming the standard for mobile development, and it's ..."
@@ -25,7 +25,7 @@ object NewsProvider {
             imageResId = R.drawable.logo,
             date = "Oct 23",
             readingTime = "8 min read",
-            author = AuthorBo("Jane", "Smith", R.drawable.logo),
+            author = AuthorBo("Jane", "Smith", R.drawable.pfp2),
             blog = BlogBo(
                 description = "Learn how to share logic between iOS and Android.",
                 body = "KMP is becoming the standard for mobile development..."
@@ -39,7 +39,7 @@ object NewsProvider {
             imageResId = R.drawable.logo,
             date = "Oct 22",
             readingTime = "12 min read",
-            author = AuthorBo("Michael", "Stevens", R.drawable.logo),
+            author = AuthorBo("Michael", "Stevens", R.drawable.pfp3),
             blog = BlogBo(
                 description = "Architecture is the backbone of any professional application.",
                 body = "In this article, we explore MVVM, MVI, and how to structure your data layer..."
@@ -53,7 +53,7 @@ object NewsProvider {
             imageResId = R.drawable.logo,
             date = "Oct 21",
             readingTime = "4 min read",
-            author = AuthorBo("Sarah", "Connor", R.drawable.logo),
+            author = AuthorBo("Sarah", "Connor", R.drawable.pfp4),
             blog = BlogBo(
                 description = "The new Material Design system is here to stay.",
                 body = "Learn how to use dynamic colors and the new component library..."
@@ -67,7 +67,7 @@ object NewsProvider {
             imageResId = R.drawable.logo,
             date = "Oct 20",
             readingTime = "7 min read",
-            author = AuthorBo("David", "Lightman", R.drawable.logo),
+            author = AuthorBo("David", "Lightman", R.drawable.pfp5),
             blog = BlogBo(
                 description = "Is AI going to write our code? Let's find out.",
                 body = "Large language models are changing how we debug and write boilerplate..."
@@ -81,7 +81,7 @@ object NewsProvider {
             imageResId = R.drawable.logo,
             date = "Oct 19",
             readingTime = "10 min read",
-            author = AuthorBo("Linus", "Torvalds", R.drawable.logo),
+            author = AuthorBo("Linus", "Torvalds", R.drawable.pfp6),
             blog = BlogBo(
                 description = "Avoid unnecessary recompositions in your UI.",
                 body = "Use remember, derivedStateOf, and keys in your LazyColumns..."
@@ -95,7 +95,7 @@ object NewsProvider {
             imageResId = R.drawable.logo,
             date = "Oct 18",
             readingTime = "6 min read",
-            author = AuthorBo("Ada", "Lovelace", R.drawable.logo),
+            author = AuthorBo("Ada", "Lovelace", R.drawable.pfp7),
             blog = BlogBo(
                 description = "An overview of the current state of the tech job market.",
                 body = "While some companies shrink, others are growing faster than ever..."
@@ -103,4 +103,11 @@ object NewsProvider {
             categoryId = 3
         )
     )
+    fun getInterests(): List<InterestBo> {
+        return listOf(
+            InterestBo(1, "Technology"),
+            InterestBo(2, "Compose"),
+            InterestBo(3, "Android")
+        )
+    }
 }

@@ -34,15 +34,18 @@ private const val MAXLINES = 2
 @Composable
 fun NewsListScreen(
     query: String,
+    selectedInterestIds: Set<Int>,
     modifier: Modifier = Modifier,
     isSearchActive: Boolean,
     onNewsClick: (NewsBo) -> Unit
 ) {
-    val filteredNews = remember(query) {
-        NewsProvider.newsList.filter {
-            it.title.contains(query, ignoreCase = true) ||
-                    it.blog.description.contains(query, ignoreCase = true) ||
-                    it.author.name.contains(query, ignoreCase = true)
+    val filteredNews = remember(query, selectedInterestIds) {
+        NewsProvider.newsList.filter {news ->
+            val matchesQuery = news.title.contains(query, ignoreCase = true) ||
+                    news.blog.description.contains(query, ignoreCase = true) ||
+                    news.author.name.contains(query, ignoreCase = true)
+            val matchesInterest = selectedInterestIds.contains(news.categoryId)
+            matchesQuery && matchesInterest
         }
     }
     if (filteredNews.isEmpty()) {
