@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.sp
 import com.example.news.NewsItemConfig.DefaultPadding
 import com.example.news.data.NewsBo
 
+private const val STRING = ""
+
 @Composable
 fun NewsDetailScreen(news: NewsBo, modifier: Modifier = Modifier) {
     val scrollState = rememberScrollState()
@@ -49,7 +51,7 @@ fun NewsDetailScreen(news: NewsBo, modifier: Modifier = Modifier) {
             )
             HorizontalDivider(modifier = Modifier.padding(top = DefaultPadding, bottom = 1.dp))
             NewsContent(
-                title = "",
+                title = STRING,
                 description = news.blog.description,
                 body = news.blog.body
             )

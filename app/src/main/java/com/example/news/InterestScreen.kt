@@ -19,7 +19,7 @@ import com.example.news.data.InterestBo
 @Composable
 fun InterestsScreen(viewModel: InterestViewModel, modifier: Modifier = Modifier) {
     val interests by viewModel.interestsState.collectAsState()
-    Column(modifier = Modifier
+    Column(modifier = modifier
         .fillMaxSize()
         .padding(16.dp)) {
         Text(

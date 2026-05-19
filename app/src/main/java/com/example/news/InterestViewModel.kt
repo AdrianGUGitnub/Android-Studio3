@@ -25,8 +25,7 @@ class InterestViewModel(private val dataStoreManager: DataStoreManager) : ViewMo
         )
     fun toggleInterest(interest: InterestBo) {
         viewModelScope.launch {
-            val newState = !interest.isSelected
-            dataStoreManager.saveInterestPreference(interest.id, newState)
+            dataStoreManager.saveInterestPreference(interest.id, !interest.isSelected)
         }
     }
 }

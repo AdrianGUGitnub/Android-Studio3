@@ -47,6 +47,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -64,7 +67,8 @@ private const val ITEM_ONE = 1
 fun MainScreen() {
     val context = LocalContext.current
     val dataStoreManager = remember { DataStoreManager(context) }
-    val interestViewModel = remember { InterestViewModel(dataStoreManager) }
+    val factory = InterestViewModelFactory(dataStoreManager)
+    val interestViewModel: InterestViewModel = viewModel(factory = factory)
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     var selectedItem by remember { mutableIntStateOf(INITIAL_VALUE) }
@@ -372,4 +376,13 @@ fun NewsTheme(
         colorScheme = colors,
         content = content
     )
+}
+class InterestViewModelFactory(private val manager: DataStoreManager) : ViewModelProvider.Factory {
+    private val errorMessage = "Unknown ViewModel class"
+    override fun <ExpectedViewModel : ViewModel> create(modelClass: Class<ExpectedViewModel>): ExpectedViewModel {
+        if (modelClass.isAssignableFrom(InterestViewModel::class.java)) {
+            return InterestViewModel(manager) as ExpectedViewModel
+        }
+        throw IllegalArgumentException(errorMessage)
+    }
 }
